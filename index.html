@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Calculator</title>
+  <!--
+    This is a simple, accessible calculator web app.
+    Layout overview:
+    - Topbar: app branding, history toggle, theme toggle, memory indicator (M).
+    - Left pane: expression preview and live result display, followed by the keypad.
+    - Right pane: calculation history with click-to-reuse results.
+
+    Notes:
+    - Theme preference and history are persisted via localStorage.
+    - Memory operations (MC, MR, M+, M-) are in the first keypad row.
+    - The last answer (Ans) can be inserted via keyboard hotkey: press 'A'.
+  -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light">
+  <main class="app">
+    <!-- Top bar: brand, history toggle, theme toggle, and memory indicator -->
+    <header class="topbar">
+      <div class="brand">Calculator</div>
+      <div class="controls">
+        <!-- Toggles the history panel on the right; aria attributes keep assistive tech in sync -->
+        <button class="btn small" id="toggle-history" aria-expanded="false" aria-controls="history">History</button>
+        <!-- Toggles between light/dark themes -->
+        <button class="btn small" id="toggle-theme" aria-label="Toggle theme">🌙</button>
+        <!-- Indicates that memory currently holds a non-zero value -->
+        <span id="memory-indicator" class="memory-indicator" aria-hidden="true" title="Memory has a stored value">M</span>
+      </div>
+    </header>
+
+    <div class="calculator" role="application" aria-label="Basic calculator">
+      <div class="panes">
+        <!-- Left pane: display and keypad -->
+        <section class="pane left">
+          <!-- Expression preview (smaller), and main display (larger). The main display shows
+               live results when possible, or the current input otherwise. -->
+          <div class="display-wrapper">
+            <div class="expr" id="expression" aria-hidden="true"></div>
+            <div class="display" id="display" aria-live="polite" aria-atomic="true">0</div>
+          </div>
+
+          <!-- Keypad: grouped by memory controls, actions, functions, digits/operators. -->
+          <div class="keys">
+            <!-- Memory row: Clear, Recall, Add, Subtract -->
+            <button class="btn mem" data-action="mc" aria-label="Memory Clear">MC</button>
+            <button class="btn mem" data-action="mr" aria-label="Memory Recall">MR</button>
+            <button class="btn mem" data-action="mplus" aria-label="Memory Add">M+</button>
+            <button class="btn mem" data-action="mminus" aria-label="Memory Subtract">M-</button>
+
+            <!-- Actions: All Clear, Delete, Toggle Sign, Percent -->
+            <button class="btn action" data-action="clear" aria-label="All Clear">AC</button>
+            <button class="btn action" data-action="delete" aria-label="Delete">DEL</button>
+            <button class="btn action" data-action="sign" aria-label="Toggle Sign">+/-</button>
+            <button class="btn action" data-action="percent" aria-label="Percent">%</n            </button>
+
+            <!-- Functions and operators: parentheses and unary ops (square, square root) -->
+            <button class="btn action" data-action="open-paren" aria-label="Open Parenthesis">(</button>
+            <button class="btn action" data-action="close-paren" aria-label="Close Parenthesis">)</button>
+            <button class="btn action" data-action="square" aria-label="Square">x²</button>
+            <button class="btn action" data-action="sqrt" aria-label="Square Root">√</button>
+
+            <!-- Digits and core binary operators.
+                 Visuals: '×' and '÷' render multiply/divide, but their values are '*' and '/'. -->
+            <button class="btn" data-value="7">7</button>
+            <button class="btn" data-value="8">8</button>
+            <button class="btn" data-value="9">9</button>
+            <button class="btn operator" data-operator="multiply" data-value="*">×</button>
+
+            <button class="btn" data-value="4">4</button>
+            <button class="btn" data-value="5">5</button>
+            <button class="btn" data-value="6">6</button>
+            <button class="btn operator" data-operator="subtract" data-value="-">−</button>
+
+            <button class="btn" data-value="1">1</button>
+            <button class="btn" data-value="2">2</button>
+            <button class="btn" data-value="3">3</button>
+            <!-- Division operator added to the third digit row -->
+            <button class="btn operator" data-operator="divide" data-value="/" aria-label="Divide">÷</button>
+
+            <!-- Last row: 0, decimal point, addition operator, equals -->
+            <button class="btn" data-value="0">0</button>
+            <button class="btn" data-action="decimal" data-value=".">.</button>
+            <!-- Move '+' to bottom row to accommodate '÷' above -->
+            <button class="btn operator" data-operator="add" data-value="+" aria-label="Add">+</button>
+            <button class="btn equals" data-action="equals" aria-label="Equals">=</button>
+          </div>
+        </section>
+
+        <!-- Right pane: collapsible history with click-to-recall results into the current input -->
+        <aside class="pane right" id="history" aria-label="Calculation history" hidden>
+          <div class="history-header">
+            <div>History</div>
+            <button class="btn small" id="clear-history">Clear</button>
+          </div>
+          <!-- Ordered list (reversed) so the newest entry appears at the top with the highest serial number
+               and the oldest at the bottom as 1. -->
+          <ol class="history-list" id="history-list" aria-live="polite" aria-atomic="false" reversed></ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Main application logic -->
+  <script src="script.js"></script>
+</body>
+</html>
